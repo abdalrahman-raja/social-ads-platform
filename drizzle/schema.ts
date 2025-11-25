@@ -25,4 +25,129 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// منصات التواصل الاجتماعي
+export const socialPlatforms = mysqlTable("social_platforms", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  platform: mysqlEnum("platform", ["facebook", "tiktok", "snapchat", "instagram", "twitter", "linkedin", "youtube"]).notNull(),
+  accountName: varchar("account_name", { length: 255 }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  tokenExpiry: timestamp("token_expiry"),
+  isActive: int("is_active").default(1).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SocialPlatform = typeof socialPlatforms.$inferSelect;
+export type InsertSocialPlatform = typeof socialPlatforms.$inferInsert;
+
+// الحملات الإعلانية
+export const campaigns = mysqlTable("campaigns", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  objective: varchar("objective", { length: 100 }),
+  budget: int("budget"),
+  currency: varchar("currency", { length: 10 }).default("USD"),
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  status: mysqlEnum("status", ["draft", "active", "paused", "completed"]).default("draft").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Campaign = typeof campaigns.$inferSelect;
+export type InsertCampaign = typeof campaigns.$inferInsert;
+
+// الإعلانات
+export const ads = mysqlTable("ads", {
+  id: int("id").autoincrement().primaryKey(),
+  campaignId: int("campaign_id").notNull().references(() => campaigns.id, { onDelete: "cascade" }),
+  platformId: int("platform_id").references(() => socialPlatforms.id, { onDelete: "set null" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  adType: mysqlEnum("ad_type", ["image", "video", "carousel", "story"]).notNull(),
+  headline: varchar("headline", { length: 500 }),
+  description: text("description"),
+  callToAction: varchar("call_to_action", { length: 100 }),
+  targetUrl: text("target_url"),
+  mediaUrl: text("media_url"),
+  mediaKey: varchar("media_key", { length: 500 }),
+  status: mysqlEnum("status", ["draft", "active", "paused", "rejected"]).default("draft").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Ad = typeof ads.$inferSelect;
+export type InsertAd = typeof ads.$inferInsert;
+
+// المحتوى المولد بالذكاء الاصطناعي
+export const aiGeneratedContent = mysqlTable("ai_generated_content", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  contentType: mysqlEnum("content_type", ["text", "image", "headline", "description", "landing_page"]).notNull(),
+  prompt: text("prompt"),
+  generatedContent: text("generated_content"),
+  mediaUrl: text("media_url"),
+  mediaKey: varchar("media_key", { length: 500 }),
+  metadata: text("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type AIGeneratedContent = typeof aiGeneratedContent.$inferSelect;
+export type InsertAIGeneratedContent = typeof aiGeneratedContent.$inferInsert;
+
+// صفحات الهبوط
+export const landingPages = mysqlTable("landing_pages", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  title: varchar("title", { length: 500 }),
+  description: text("description"),
+  htmlContent: text("html_content"),
+  cssContent: text("css_content"),
+  isPublished: int("is_published").default(0).notNull(),
+  views: int("views").default(0).notNull(),
+  conversions: int("conversions").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type LandingPage = typeof landingPages.$inferSelect;
+export type InsertLandingPage = typeof landingPages.$inferInsert;
+
+// أكواد التتبع والبيكسل
+export const trackingPixels = mysqlTable("tracking_pixels", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  platform: mysqlEnum("platform", ["facebook", "tiktok", "snapchat", "google", "custom"]).notNull(),
+  pixelId: varchar("pixel_id", { length: 255 }).notNull(),
+  pixelCode: text("pixel_code"),
+  isActive: int("is_active").default(1).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TrackingPixel = typeof trackingPixels.$inferSelect;
+export type InsertTrackingPixel = typeof trackingPixels.$inferInsert;
+
+// الإحصائيات والتحليلات
+export const analytics = mysqlTable("analytics", {
+  id: int("id").autoincrement().primaryKey(),
+  adId: int("ad_id").references(() => ads.id, { onDelete: "cascade" }),
+  campaignId: int("campaign_id").references(() => campaigns.id, { onDelete: "cascade" }),
+  landingPageId: int("landing_page_id").references(() => landingPages.id, { onDelete: "cascade" }),
+  date: timestamp("date").notNull(),
+  impressions: int("impressions").default(0).notNull(),
+  clicks: int("clicks").default(0).notNull(),
+  conversions: int("conversions").default(0).notNull(),
+  spend: int("spend").default(0).notNull(),
+  revenue: int("revenue").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type Analytics = typeof analytics.$inferSelect;
+export type InsertAnalytics = typeof analytics.$inferInsert;

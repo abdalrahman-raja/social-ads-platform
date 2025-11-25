@@ -89,4 +89,65 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// دوال الحملات
+export async function getUserCampaigns(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { campaigns } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+  return db.select().from(campaigns).where(eq(campaigns.userId, userId)).orderBy(desc(campaigns.createdAt));
+}
+
+export async function getCampaignById(campaignId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const { campaigns } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  const result = await db.select().from(campaigns).where(eq(campaigns.id, campaignId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// دوال الإعلانات
+export async function getCampaignAds(campaignId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { ads } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+  return db.select().from(ads).where(eq(ads.campaignId, campaignId)).orderBy(desc(ads.createdAt));
+}
+
+// دوال صفحات الهبوط
+export async function getUserLandingPages(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { landingPages } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+  return db.select().from(landingPages).where(eq(landingPages.userId, userId)).orderBy(desc(landingPages.createdAt));
+}
+
+// دوال المنصات الاجتماعية
+export async function getUserPlatforms(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { socialPlatforms } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  return db.select().from(socialPlatforms).where(eq(socialPlatforms.userId, userId));
+}
+
+// دوال أكواد التتبع
+export async function getUserTrackingPixels(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { trackingPixels } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  return db.select().from(trackingPixels).where(eq(trackingPixels.userId, userId));
+}
+
+// دوال المحتوى المولد
+export async function getUserAIContent(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { aiGeneratedContent } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+  return db.select().from(aiGeneratedContent).where(eq(aiGeneratedContent.userId, userId)).orderBy(desc(aiGeneratedContent.createdAt));
+}
