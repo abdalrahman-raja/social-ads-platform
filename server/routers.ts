@@ -68,6 +68,21 @@ export const appRouter = router({
       return getUserLandingPages(ctx.user.id);
     }),
   }),
+
+  subscriptions: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const { getSubscriptionPlans } = await import("./db");
+      return getSubscriptionPlans();
+    }),
+    current: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserSubscription } = await import("./db");
+      return getUserSubscription(ctx.user.id);
+    }),
+    invoices: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserInvoices } = await import("./db");
+      return getUserInvoices(ctx.user.id);
+    }),
+  }),
   
   platforms: router({
     list: protectedProcedure.query(async ({ ctx }) => {

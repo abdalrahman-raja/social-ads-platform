@@ -151,3 +151,86 @@ export async function getUserAIContent(userId: number) {
   const { eq, desc } = await import("drizzle-orm");
   return db.select().from(aiGeneratedContent).where(eq(aiGeneratedContent.userId, userId)).orderBy(desc(aiGeneratedContent.createdAt));
 }
+
+// دوال الاشتراكات
+export async function getUserSubscription(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const { userSubscriptions, subscriptionPlans } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+
+  const result = await db
+    .select()
+    .from(userSubscriptions)
+    .innerJoin(subscriptionPlans, eq(userSubscriptions.planId, subscriptionPlans.id))
+    .where(eq(userSubscriptions.userId, userId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getSubscriptionPlans() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const { subscriptionPlans } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+
+  return db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, 1));
+}
+
+export async function createSubscription(
+  userId: number,
+  planId: number,
+  stripeSubscriptionId: string,
+  stripeCustomerId: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("قاعدة البيانات غير متوفرة");
+
+  const { userSubscriptions } = await import("../drizzle/schema");
+
+  const result = await db.insert(userSubscriptions).values({
+    userId,
+    planId,
+    stripeSubscriptionId,
+    stripeCustomerId,
+    status: "active",
+  });
+
+  return result;
+}
+
+export async function getUserInvoices(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const { invoices } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+
+  return db.select().from(invoices).where(eq(invoices.userId, userId)).orderBy(desc(invoices.createdAt));
+}
+
+export async function createInvoice(
+  userId: number,
+  subscriptionId: number | null,
+  stripeInvoiceId: string,
+  stripePaymentIntentId: string,
+  amount: number,
+  status: "draft" | "open" | "paid" | "void" | "uncollectible"
+) {
+  const db = await getDb();
+  if (!db) throw new Error("قاعدة البيانات غير متوفرة");
+
+  const { invoices } = await import("../drizzle/schema");
+
+  return db.insert(invoices).values({
+    userId,
+    subscriptionId,
+    stripeInvoiceId,
+    stripePaymentIntentId,
+    amount,
+    status,
+  });
+}

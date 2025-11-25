@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import Campaigns from "./pages/Campaigns";
 import AIContent from "./pages/AIContent";
 import Platforms from "./pages/Platforms";
+import Pricing from "./pages/Pricing";
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
@@ -35,6 +36,7 @@ function Router() {
           <Platforms />
         </DashboardLayout>
       </Route>
+      <Route path="/pricing" component={Pricing} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
