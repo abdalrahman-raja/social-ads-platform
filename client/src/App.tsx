@@ -10,6 +10,11 @@ import Campaigns from "./pages/Campaigns";
 import AIContent from "./pages/AIContent";
 import Platforms from "./pages/Platforms";
 import Pricing from "./pages/Pricing";
+import AdminDashboard from "./pages/AdminDashboard";
+import AIStudio from "./pages/AIStudio";
+import Analytics from "./pages/Analytics";
+import TeamManagement from "./pages/TeamManagement";
+import Settings from "./pages/Settings";
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
@@ -37,6 +42,31 @@ function Router() {
         </DashboardLayout>
       </Route>
       <Route path="/pricing" component={Pricing} />
+      <Route path="/admin">
+        <DashboardLayout>
+          <AdminDashboard />
+        </DashboardLayout>
+      </Route>
+      <Route path="/ai-studio">
+        <DashboardLayout>
+          <AIStudio />
+        </DashboardLayout>
+      </Route>
+      <Route path="/analytics">
+        <DashboardLayout>
+          <Analytics />
+        </DashboardLayout>
+      </Route>
+      <Route path="/team">
+        <DashboardLayout>
+          <TeamManagement />
+        </DashboardLayout>
+      </Route>
+      <Route path="/settings">
+        <DashboardLayout>
+          <Settings />
+        </DashboardLayout>
+      </Route>
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
