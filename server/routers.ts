@@ -74,6 +74,41 @@ export const appRouter = router({
       const { getUserPlatforms } = await import("./db");
       return getUserPlatforms(ctx.user.id);
     }),
+    connect: protectedProcedure
+      .input(
+        z.object({
+          platform: z.enum(["facebook", "tiktok", "snapchat", "instagram", "twitter", "linkedin", "youtube", "google_ads"]),
+          accountName: z.string().min(1),
+          accessToken: z.string().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await import("./db").then((m) => m.getDb());
+        if (!db) throw new Error("قاعدة البيانات غير متوفرة");
+        const { socialPlatforms } = await import("../drizzle/schema");
+        await db.insert(socialPlatforms).values({
+          userId: ctx.user.id,
+          platform: input.platform,
+          accountName: input.accountName,
+          accessToken: input.accessToken,
+        });
+        return { success: true };
+      }),
+    disconnect: protectedProcedure
+      .input(z.object({ platformId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await import("./db").then((m) => m.getDb());
+        if (!db) throw new Error("قاعدة البيانات غير متوفرة");
+        const { socialPlatforms } = await import("../drizzle/schema");
+        const { eq, and } = await import("drizzle-orm");
+        await db.delete(socialPlatforms).where(
+          and(
+            eq(socialPlatforms.id, input.platformId),
+            eq(socialPlatforms.userId, ctx.user.id)
+          )
+        );
+        return { success: true };
+      }),
   }),
 });
 

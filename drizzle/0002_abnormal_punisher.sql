@@ -1,0 +1,1 @@
+ALTER TABLE `social_platforms` MODIFY COLUMN `platform` enum('facebook','tiktok','snapchat','instagram','twitter','linkedin','youtube','google_ads') NOT NULL;

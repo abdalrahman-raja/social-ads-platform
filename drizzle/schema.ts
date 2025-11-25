@@ -29,7 +29,7 @@ export type InsertUser = typeof users.$inferInsert;
 export const socialPlatforms = mysqlTable("social_platforms", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  platform: mysqlEnum("platform", ["facebook", "tiktok", "snapchat", "instagram", "twitter", "linkedin", "youtube"]).notNull(),
+  platform: mysqlEnum("platform", ["facebook", "tiktok", "snapchat", "instagram", "twitter", "linkedin", "youtube", "google_ads"]).notNull(),
   accountName: varchar("account_name", { length: 255 }),
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),

@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Campaigns from "./pages/Campaigns";
 import AIContent from "./pages/AIContent";
+import Platforms from "./pages/Platforms";
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
@@ -27,6 +28,11 @@ function Router() {
       <Route path="/ai-content">
         <DashboardLayout>
           <AIContent />
+        </DashboardLayout>
+      </Route>
+      <Route path="/platforms">
+        <DashboardLayout>
+          <Platforms />
         </DashboardLayout>
       </Route>
       <Route path="/404" component={NotFound} />
